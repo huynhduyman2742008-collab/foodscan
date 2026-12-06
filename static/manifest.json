@@ -1,0 +1,39 @@
+{
+  "name": "FoodScan — Tra Cứu Thực Phẩm",
+  "short_name": "FoodScan",
+  "description": "Chụp hoặc tải ảnh bao bì thực phẩm để xem nhanh thông tin chính hãng, dinh dưỡng và nơi mua uy tín.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFBF7",
+  "theme_color": "#FF5A36",
+  "lang": "vi",
+  "categories": ["food", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

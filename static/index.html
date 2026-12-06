@@ -1,0 +1,3365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FoodScan — Tra Cứu Thực Phẩm</title>
+  <meta name="description" content="Chụp hoặc tải ảnh bao bì thực phẩm để xem nhanh thông tin chính hãng, dinh dưỡng và nơi mua uy tín." />
+  <meta name="theme-color" id="themeColorMeta" content="#FF5A36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" id="appleStatusBarMeta" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FoodScan" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('foodscan_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var tc = document.getElementById('themeColorMeta');
+          if (tc) tc.setAttribute('content', '#181633');
+          var asb = document.getElementById('appleStatusBarMeta');
+          if (asb) asb.setAttribute('content', 'black-translucent');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FFFBF7;
+      --surface: #FFFFFF;
+      --surface-warm: #FFF6EE;
+      --surface-soft: #FAF7F5;
+      --border: #EFE5DC;
+      --border-strong: #E4D2C3;
+      --ink: #1E1B4B;
+      --text: #272442;
+      --muted: #6B6682;
+      --coral: #FF5A36;
+      --coral-dark: #E24422;
+      --amber: #F59E0B;
+      --grad: linear-gradient(135deg, #FF5A36 0%, #FF8A2B 55%, #F59E0B 100%);
+      --grad-soft: linear-gradient(135deg, #FFF1EB 0%, #FFF8E6 100%);
+      --indigo: #4338CA;
+      --indigo-bg: #EEF2FF;
+      --indigo-line: #C7D2FE;
+      --peach-bg: #FFF3ED;
+      --peach-line: #FFD3BF;
+      --amber-bg: #FFFBEB;
+      --amber-text: #B45309;
+      --amber-line: #FDE68A;
+      --teal-bg: #F0FDFA;
+      --teal-text: #0F766E;
+      --rose-bg: #FFF1F2;
+      --rose-text: #BE123C;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --shadow: 0 10px 30px rgba(30, 27, 75, 0.06);
+      --shadow-coral: 0 10px 24px rgba(255, 90, 54, 0.28);
+      --radius: 20px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0F0E21;
+      --surface: #181633;
+      --surface-warm: #221F44;
+      --surface-soft: #1D1A3B;
+      --border: #2E2A5A;
+      --border-strong: #403A75;
+      --ink: #F8FAFC;
+      --text: #E2E0F0;
+      --muted: #A5A1C4;
+      --coral: #FF6B47;
+      --coral-dark: #FF8768;
+      --grad-soft: linear-gradient(135deg, #251B3A 0%, #241F40 100%);
+      --indigo: #A5B4FC;
+      --indigo-bg: #232152;
+      --indigo-line: #3C3882;
+      --peach-bg: #2D1E38;
+      --peach-line: #5E344B;
+      --amber-bg: #2B2231;
+      --amber-text: #FCD34D;
+      --amber-line: #5C4630;
+      --teal-bg: #152C38;
+      --teal-text: #5EEAD4;
+      --rose-bg: #331B33;
+      --rose-text: #FDA4AF;
+      --danger: #FCA5A5;
+      --danger-bg: #351828;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --shadow-coral: 0 10px 24px rgba(255, 90, 54, 0.34);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 92% 6%, rgba(255, 90, 54, 0.09), transparent 40%),
+        radial-gradient(circle at 8% 88%, rgba(245, 158, 11, 0.09), transparent 42%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(circle at 90% 8%, rgba(255, 90, 54, 0.14), transparent 42%),
+        radial-gradient(circle at 10% 88%, rgba(245, 158, 11, 0.1), transparent 44%);
+    }
+
+    /* Mobile PWA Install Banner */
+    .pwa-banner {
+      display: none;
+      background: var(--grad);
+      color: #fff;
+      padding: 10px 16px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pwa-banner.show { display: flex; }
+    .pwa-banner-btn {
+      background: #fff;
+      color: #E24422;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pwa-close {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    [data-theme="dark"] header {
+      background: rgba(24, 22, 51, 0.88);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 2px 6px 2px 2px;
+      margin: -2px 0 -2px -2px;
+      user-select: none;
+      transition: opacity 0.16s ease;
+    }
+    .brand:hover { opacity: 0.9; }
+    .brand:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .theme-toggle-btn:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      transform: translateY(-1px);
+    }
+    .theme-toggle-btn:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      object-fit: cover;
+      box-shadow: 0 6px 16px rgba(255, 90, 54, 0.25);
+      flex-shrink: 0;
+      background: var(--grad);
+    }
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .brand h1 span {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-line);
+      color: var(--amber-text);
+      flex-shrink: 0;
+      transition: all 0.25s;
+    }
+    .status-pill.ready {
+      background: var(--peach-bg);
+      border-color: var(--peach-line);
+      color: var(--coral-dark);
+    }
+    .status-pill.error {
+      background: var(--danger-bg);
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.3s infinite;
+    }
+    .status-pill.ready .dot,
+    .status-pill.error .dot { animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 26px 24px 32px;
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 90px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .count-pill.coral { background: var(--peach-bg); color: var(--coral-dark); border-color: var(--peach-line); }
+    .count-pill.indigo { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-line); }
+
+    /* Desktop Dropzone */
+    .desktop-input-wrap { display: block; }
+    .mobile-input-wrap { display: none; }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 18px;
+      background: var(--grad-soft);
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--coral);
+      background: #FFECE4;
+      transform: translateY(-1px);
+    }
+    .dropzone input { display: none; }
+    .drop-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      margin: 0 auto 12px;
+      box-shadow: 0 6px 16px rgba(255, 90, 54, 0.14);
+    }
+    .dropzone strong {
+      font-size: 15.5px;
+      color: var(--ink);
+      display: block;
+    }
+    .dropzone span {
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+      margin-top: 4px;
+    }
+    .paste-hint {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--peach-line);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--coral-dark);
+    }
+    .paste-hint kbd {
+      font-family: inherit;
+      font-weight: 800;
+      background: var(--peach-bg);
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .preview-wrap {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .preview-wrap.active { display: flex; }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 290px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(30, 27, 75, 0.06);
+    }
+    .preview-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .preview-bar span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .link-action {
+      background: none;
+      border: none;
+      color: var(--coral-dark);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .link-action:hover { text-decoration: underline; }
+
+    /* Webcam Box */
+    .btn-cam-device {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s;
+    }
+    .btn-cam-device:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+
+    .camera-box {
+      border: 2px solid var(--peach-line);
+      border-radius: 18px;
+      background: #14122B;
+      overflow: hidden;
+    }
+    .camera-box video {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+      background: #000;
+      transition: transform 0.2s;
+    }
+    .camera-box video.mirrored {
+      transform: scaleX(-1);
+    }
+    .camera-bar {
+      display: flex;
+      gap: 7px;
+      padding: 10px;
+      background: #1E1B4B;
+    }
+    .cam-ctrl {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cam-ctrl:hover { background: rgba(255, 255, 255, 0.24); }
+    .cam-ctrl.snap {
+      flex: 1;
+      background: var(--grad);
+      font-size: 13.5px;
+    }
+
+    /* Primary Gradient CTA */
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--grad);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-coral);
+      transition: transform 0.16s, opacity 0.16s;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.96; }
+    .btn-primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Mobile Thumb-Friendly Buttons */
+    .mobile-cam-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 58px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 16.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-coral);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .mobile-gallery-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface-warm);
+      border: 1.5px solid var(--peach-line);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-preview {
+      margin-bottom: 14px;
+      display: none;
+      text-align: center;
+    }
+    .mobile-preview.active { display: block; }
+    .mobile-preview img {
+      max-width: 100%;
+      max-height: 230px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+
+    /* Quick Text Search (Desktop + Mobile) */
+    .quick-search-wrap {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .quick-search-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .quick-search-row {
+      display: flex;
+      gap: 8px;
+    }
+    .quick-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.16s, background-color 0.16s, box-shadow 0.16s;
+    }
+    .quick-input::placeholder { color: var(--muted); }
+    .quick-input:focus {
+      border-color: var(--coral);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.14);
+    }
+    .quick-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+    .quick-btn:hover:not(:disabled) {
+      background: #FFE2D4;
+      transform: translateY(-1px);
+    }
+    .quick-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Progress Tracker */
+    .progress-list {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .progress-list.active { display: flex; }
+    .prog-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .prog-step.running {
+      background: var(--peach-bg);
+      border-color: var(--peach-line);
+      color: var(--coral-dark);
+      font-weight: 700;
+    }
+    .prog-step.done {
+      background: #FFF9F5;
+      border-color: #FFDDC9;
+      color: var(--ink);
+    }
+    .prog-left { display: flex; align-items: center; gap: 10px; }
+    .prog-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #E8DFD7;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .prog-step.running .prog-icon {
+      background: var(--coral);
+      color: #fff;
+      animation: spin 0.9s linear infinite;
+    }
+    .prog-step.done .prog-icon {
+      background: var(--coral);
+      color: #fff;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .prog-time {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .total-note {
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--coral-dark);
+      margin-top: 2px;
+    }
+
+    /* Right Results Column */
+    .results-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .error-banner.active { display: block; }
+
+    /* Non-Food Domain Warning Card */
+    .nonfood-card {
+      background: linear-gradient(180deg, #FFF5F5 0%, #FFFBEB 100%);
+      border: 2px solid #FCA5A5;
+      text-align: center;
+      padding: 36px 26px;
+    }
+    .nonfood-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 32px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+    }
+    .nonfood-card h3 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #991B1B;
+      margin-bottom: 8px;
+    }
+    .nonfood-cat {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FEE2E2;
+      color: #B91C1C;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .nonfood-msg {
+      font-size: 15px;
+      color: #7F1D1D;
+      max-width: 520px;
+      margin: 0 auto 10px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+    .nonfood-hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nonfood-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .nonfood-btn-primary {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--grad);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 90, 54, 0.25);
+      transition: transform 0.16s, opacity 0.16s;
+    }
+    .nonfood-btn-primary:hover { transform: translateY(-1px); opacity: 0.96; }
+    .nonfood-btn-secondary {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .nonfood-btn-secondary:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+
+    /* Welcome Card */
+    .welcome-card {
+      text-align: center;
+      padding: 54px 32px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F4 100%);
+    }
+    .welcome-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      object-fit: cover;
+      margin: 0 auto 16px;
+      display: block;
+      box-shadow: 0 12px 28px rgba(255, 90, 54, 0.25);
+    }
+    .welcome-card h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .welcome-card p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: left;
+    }
+    .guide-box {
+      padding: 18px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .guide-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+    .guide-box strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .guide-box span {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .sample-wrap {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .sample-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 11px;
+    }
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .sample-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--peach-line);
+      background: var(--surface-warm);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .sample-chip:hover:not(:disabled) {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+      transform: translateY(-1px);
+    }
+    .sample-chip:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Working State */
+    .working-card {
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .spinner-lg {
+      width: 46px;
+      height: 46px;
+      border: 4px solid var(--peach-line);
+      border-top-color: var(--coral);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.85s linear infinite;
+    }
+    .working-card h3 {
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .working-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Product Hero */
+    .hero-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .hero-action-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .hero-action-btn:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+    .hero-action-btn.copied {
+      border-color: var(--teal-text);
+      background: var(--teal-bg);
+      color: var(--teal-text);
+    }
+    .brand-tag {
+      display: inline-block;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .product-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .product-variant {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    .ing-section { margin-top: 15px; }
+    .ing-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ing-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-warm);
+      color: var(--ink);
+      border: 1px solid var(--peach-line);
+    }
+
+    /* 3 Distinct Info Panels */
+    .summary-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .info-panel {
+      border-radius: 16px;
+      padding: 16px 19px;
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    .info-panel.intro { background: var(--peach-bg); border-color: var(--peach-line); }
+    .info-panel.nutrition { background: #F5F4FF; border-color: #DDD6FE; }
+    .info-panel.note { background: var(--amber-bg); border-color: var(--amber-line); }
+    .info-panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .info-panel ul { padding-left: 20px; margin-top: 4px; }
+    .info-panel li { margin-bottom: 3px; }
+    .info-panel p { margin-bottom: 5px; }
+    .info-panel p:last-child { margin-bottom: 0; }
+
+    /* Source Links */
+    .links-list { display: flex; flex-direction: column; gap: 11px; }
+    .source-card {
+      display: block;
+      padding: 15px 18px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: #fff;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.16s;
+    }
+    .source-card:hover {
+      border-color: var(--coral);
+      box-shadow: 0 8px 20px rgba(255, 90, 54, 0.1);
+      transform: translateY(-1px);
+    }
+    .source-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .source-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .domain-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .type-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .t-official { background: var(--peach-bg); color: var(--coral-dark); }
+    .t-health { background: var(--indigo-bg); color: var(--indigo); }
+    .t-info { background: var(--teal-bg); color: var(--teal-text); }
+    .t-store { background: var(--amber-bg); color: var(--amber-text); }
+    .t-market { background: var(--rose-bg); color: var(--rose-text); }
+    .source-open { font-size: 12.5px; font-weight: 700; color: var(--coral); }
+    .source-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .source-snippet {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .empty-note { font-size: 13.5px; color: var(--muted); font-style: italic; padding: 4px 0; }
+
+    /* Collapsible Helpers */
+    .helper-stack { display: flex; flex-direction: column; gap: 10px; }
+    details.helper-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 18px;
+    }
+    details.helper-box summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+    }
+    details.helper-box summary::-webkit-details-marker { display: none; }
+    .helper-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .retry-bar { display: flex; gap: 10px; }
+    .retry-input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .retry-input::placeholder { color: var(--muted); }
+    .retry-input:focus { border-color: var(--coral); }
+    .btn-soft {
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1.5px solid var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-soft:hover:not(:disabled) { background: #FFE2D4; }
+    .btn-soft:disabled { opacity: 0.5; cursor: not-allowed; }
+    .plain-text-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .btn-copy {
+      margin-top: 10px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-copy:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+
+    /* Recent History */
+    .history-wrap {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto 24px;
+      padding: 0 24px;
+      display: none;
+    }
+    .history-wrap.active { display: block; }
+    .history-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .clear-history-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .clear-history-btn:hover {
+      border-color: #FCA5A5;
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .history-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .history-chip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      max-width: 265px;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    .history-chip:hover { border-color: var(--coral); }
+    .history-chip img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .history-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 185px;
+    }
+    .history-sub { font-size: 12px; color: var(--muted); }
+
+    /* Subtle Desktop Footer (Cách B) */
+    footer.desktop-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 13px 24px;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-install-btn {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .footer-install-btn:hover {
+      border-color: var(--coral);
+      color: var(--coral-dark);
+      background: var(--peach-bg);
+    }
+
+    /* Install Modal (Cách B) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 75, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(30, 27, 75, 0.25);
+      text-align: center;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: var(--surface-soft);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .modal-card h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .modal-card p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .qr-frame {
+      display: inline-block;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff;
+      border: 2px solid var(--peach-line);
+      box-shadow: 0 8px 20px rgba(255, 90, 54, 0.12);
+    }
+    .qr-frame img { width: 196px; height: 196px; display: block; }
+    .modal-url {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-soft);
+      padding: 7px 10px;
+      border-radius: 10px;
+      word-break: break-all;
+      border: 1px solid var(--border);
+    }
+    .btn-copy-link {
+      margin-top: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-copy-link:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+    .btn-copy-link.copied {
+      border-color: var(--teal-text);
+      background: var(--teal-bg);
+      color: var(--teal-text);
+    }
+    .tunnel-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tunnel-btn:hover:not(:disabled) { background: #FFE2D4; }
+    .tunnel-btn:disabled { opacity: 0.6; cursor: wait; }
+    .modal-steps {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--surface-warm);
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.55;
+    }
+    .modal-steps b { color: var(--ink); }
+
+    /* Mobile Floating Bottom Bar */
+    .mobile-fab-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 251, 247, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+
+    /* Dark Mode Surface Refinements */
+    [data-theme="dark"] .status-pill.error {
+      background: #351828;
+      border-color: #7F1D3A;
+      color: #FCA5A5;
+    }
+    [data-theme="dark"] .dropzone:hover,
+    [data-theme="dark"] .dropzone.dragover {
+      border-color: var(--coral);
+      background: #2E2144;
+    }
+    [data-theme="dark"] .drop-icon {
+      background: var(--surface-warm);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .paste-hint {
+      background: rgba(24, 22, 51, 0.85);
+      border-color: var(--peach-line);
+      color: var(--coral-dark);
+    }
+    [data-theme="dark"] .preview-wrap img {
+      background: var(--surface-soft);
+    }
+    [data-theme="dark"] .btn-cam-device {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .btn-cam-device:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+    [data-theme="dark"] .quick-btn:hover:not(:disabled),
+    [data-theme="dark"] .btn-soft:hover:not(:disabled),
+    [data-theme="dark"] .tunnel-btn:hover:not(:disabled) {
+      background: #3D2748;
+    }
+    [data-theme="dark"] .prog-step.done {
+      background: #231D3E;
+      border-color: #533552;
+      color: var(--ink);
+    }
+    [data-theme="dark"] .prog-icon {
+      background: #2F2A56;
+      color: var(--muted);
+    }
+    [data-theme="dark"] .error-banner {
+      background: #351828;
+      border-color: #7F1D3A;
+      color: #FECACA;
+    }
+    [data-theme="dark"] .nonfood-card {
+      background: linear-gradient(180deg, #2D1627 0%, #241C30 100%);
+      border-color: #9F2A4A;
+    }
+    [data-theme="dark"] .nonfood-icon {
+      background: #4C1D2F;
+      color: #FCA5A5;
+    }
+    [data-theme="dark"] .nonfood-card h3 { color: #FECACA; }
+    [data-theme="dark"] .nonfood-cat {
+      background: #4C1D2F;
+      color: #FDA4AF;
+    }
+    [data-theme="dark"] .nonfood-msg { color: #FDE2E7; }
+    [data-theme="dark"] .nonfood-btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .nonfood-btn-secondary:hover {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+    [data-theme="dark"] .welcome-card {
+      background: linear-gradient(180deg, #1B1838 0%, #15132E 100%);
+    }
+    [data-theme="dark"] .guide-box {
+      background: var(--surface-warm);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .sample-chip {
+      background: var(--surface-warm);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    [data-theme="dark"] .sample-chip:hover:not(:disabled) {
+      border-color: var(--coral);
+      background: var(--peach-bg);
+      color: var(--coral-dark);
+    }
+    [data-theme="dark"] .info-panel.intro {
+      background: #2B1D36;
+      border-color: #5C324B;
+    }
+    [data-theme="dark"] .info-panel.nutrition {
+      background: #1F1E46;
+      border-color: #3D3A7D;
+    }
+    [data-theme="dark"] .info-panel.note {
+      background: #2A2231;
+      border-color: #5E4A30;
+    }
+    [data-theme="dark"] .source-card {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .source-card:hover {
+      background: var(--surface-warm);
+      border-color: var(--coral);
+      box-shadow: 0 8px 22px rgba(255, 90, 54, 0.16);
+    }
+    [data-theme="dark"] .retry-input,
+    [data-theme="dark"] #installLanSelect {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .btn-copy {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .history-chip {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .clear-history-btn:hover {
+      border-color: #9F2A4A;
+    }
+    [data-theme="dark"] footer.desktop-footer {
+      background: rgba(24, 22, 51, 0.82);
+    }
+    [data-theme="dark"] .footer-install-btn {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .footer-install-btn:hover {
+      border-color: var(--coral);
+      color: var(--coral-dark);
+      background: var(--peach-bg);
+    }
+    [data-theme="dark"] .modal-backdrop {
+      background: rgba(6, 5, 16, 0.72);
+    }
+    [data-theme="dark"] .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    [data-theme="dark"] .modal-close {
+      background: var(--surface-warm);
+      color: var(--text);
+    }
+    /* Giữ nền khung mã QR luôn trắng tinh để camera điện thoại quét ổn định trong Chế độ Tối */
+    [data-theme="dark"] .qr-frame {
+      background: #FFFFFF !important;
+      border-color: var(--peach-line);
+    }
+    [data-theme="dark"] .mobile-fab-bar {
+      background: rgba(15, 14, 33, 0.94);
+      border-top-color: var(--border);
+    }
+
+    /* Mobile Adaptive Styles (<= 860px) */
+    @media (max-width: 860px) {
+      .header-inner { padding: 12px 16px; }
+      .header-actions { gap: 7px; }
+      .theme-toggle-btn { width: 34px; height: 34px; font-size: 15px; border-radius: 10px; }
+      .brand h1 { font-size: 19px; }
+      .brand p { display: none; }
+      .status-pill { padding: 6px 11px; font-size: 12px; }
+
+      main {
+        grid-template-columns: 1fr;
+        padding: 16px 14px 96px;
+        gap: 16px;
+      }
+      .sticky-col { position: static; }
+      .card { padding: 18px; border-radius: 18px; }
+
+      .desktop-input-wrap { display: none; }
+      .mobile-input-wrap { display: block; }
+
+      .welcome-card { padding: 34px 18px; }
+      .welcome-card h2 { font-size: 21px; }
+      .guide-grid { grid-template-columns: 1fr; gap: 10px; }
+      .nonfood-actions { flex-direction: column; }
+      .nonfood-btn-primary, .nonfood-btn-secondary { width: 100%; }
+      .product-title { font-size: 23px; }
+      footer.desktop-footer { display: none; }
+      .history-wrap { padding: 0 14px; margin-bottom: 90px; }
+      .mobile-fab-bar.show { display: block; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Banner cài đặt PWA (chỉ hiện trên điện thoại khi chưa cài) -->
+  <div id="pwaBanner" class="pwa-banner">
+    <span id="pwaBannerMsg">📲 Cài ứng dụng FoodScan lên màn hình chính</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="pwaInstallBtn" type="button" class="pwa-banner-btn">Cài đặt</button>
+      <button id="pwaDismissBtn" type="button" class="pwa-close" aria-label="Đóng">✕</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div id="brandHome" class="brand" role="button" tabindex="0" title="Về trang chủ FoodScan" aria-label="Về trang chủ FoodScan">
+        <img class="brand-logo" src="/icons/logo.png" alt="Logo FoodScan" />
+        <div>
+          <h1>Food<span>Scan</span></h1>
+          <p>Tra cứu nhanh thông tin bao bì &amp; dinh dưỡng thực phẩm</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" type="button" class="theme-toggle-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">🌙</button>
+        <div id="statusPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="statusText">Đang khởi động...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- CỘT NHẬP ẢNH (Tự động thích ứng Laptop vs Điện thoại) -->
+    <aside class="sticky-col">
+      <div class="card">
+        <div class="section-heading">
+          <span>Quét bao bì sản phẩm</span>
+        </div>
+
+        <!-- GIAO DIỆN LAPTOP: Kéo thả + Ctrl+V + Webcam thiết bị -->
+        <div class="desktop-input-wrap">
+          <div id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept="image/*" />
+            <div id="dropPlaceholder">
+              <div class="drop-icon">📦</div>
+              <strong>Tải ảnh bao bì lên</strong>
+              <span>Kéo thả file ảnh vào đây hoặc bấm để chọn</span>
+              <div class="paste-hint">Hoặc nhấn <kbd>Ctrl</kbd> + <kbd>V</kbd> để dán ảnh</div>
+            </div>
+            <div id="previewWrap" class="preview-wrap">
+              <img id="previewImg" alt="Ảnh bao bì xem trước" />
+              <div class="preview-bar">
+                <span id="previewName"></span>
+                <button type="button" id="changeImgBtn" class="link-action">Đổi ảnh</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cameraBox" class="camera-box hidden">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="snapCanvas" class="hidden"></canvas>
+            <div class="camera-bar">
+              <button type="button" id="snapBtn" class="cam-ctrl snap">📸 Chụp ảnh</button>
+              <button type="button" id="mirrorBtn" class="cam-ctrl" title="Lật gương">↔️</button>
+              <button type="button" id="switchCamBtn" class="cam-ctrl" title="Đổi camera">🔄</button>
+              <button type="button" id="closeCamBtn" class="cam-ctrl" title="Đóng">✕</button>
+            </div>
+          </div>
+
+          <button id="openCameraBtn" type="button" class="btn-cam-device">
+            <span>📸</span>
+            <span>Mở Camera thiết bị</span>
+          </button>
+
+          <button id="scanBtn" class="btn-primary" disabled>
+            <span>🔍</span>
+            <span id="scanBtnText">Đang khởi động...</span>
+          </button>
+        </div>
+
+        <!-- GIAO DIỆN ĐIỆN THOẠI: Ưu tiên Camera sau gốc + Thư viện -->
+        <div class="mobile-input-wrap">
+          <div id="mobilePreview" class="mobile-preview">
+            <img id="mobilePreviewImg" alt="Ảnh vừa chụp" />
+          </div>
+          <label class="mobile-cam-btn" for="mobileCamInput">
+            <span>📸</span>
+            <span>Chụp bao bì sản phẩm</span>
+          </label>
+          <input id="mobileCamInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <label class="mobile-gallery-btn" for="mobileGalleryInput">
+            <span>🖼️</span>
+            <span>Chọn ảnh từ thư viện</span>
+          </label>
+          <input id="mobileGalleryInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Tìm nhanh bằng tên sản phẩm (hiển thị trên cả Laptop & Điện thoại) -->
+        <div class="quick-search-wrap">
+          <label class="quick-search-label" for="quickQueryInput">🔎 Hoặc tìm nhanh bằng tên sản phẩm</label>
+          <div class="quick-search-row">
+            <input id="quickQueryInput" class="quick-input" type="text" placeholder="VD: Sữa tươi Vinamilk 100%, Mì Hảo Hảo..." autocomplete="off" />
+            <button id="quickSearchBtn" class="quick-btn" type="button">Tìm</button>
+          </div>
+        </div>
+
+        <!-- Tiến trình thân thiện -->
+        <div id="progressList" class="progress-list">
+          <div id="step1" class="prog-step">
+            <div class="prog-left">
+              <span class="prog-icon" id="step1Icon">1</span>
+              <span>Đọc chữ trên bao bì</span>
+            </div>
+            <span class="prog-time" id="step1Time">—</span>
+          </div>
+          <div id="step2" class="prog-step">
+            <div class="prog-left">
+              <span class="prog-icon" id="step2Icon">2</span>
+              <span>Nhận diện tên &amp; thành phần</span>
+            </div>
+            <span class="prog-time" id="step2Time">—</span>
+          </div>
+          <div id="step3" class="prog-step">
+            <div class="prog-left">
+              <span class="prog-icon" id="step3Icon">3</span>
+              <span>Tổng hợp thông tin &amp; nơi bán</span>
+            </div>
+            <span class="prog-time" id="step3Time">—</span>
+          </div>
+          <div id="totalNote" class="total-note hidden"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT KẾT QUẢ -->
+    <section class="results-col">
+      <div id="errorBanner" class="error-banner"></div>
+
+      <div id="nonFoodCard" class="card nonfood-card hidden">
+        <div class="nonfood-icon">🚫</div>
+        <h3>Cảnh báo: Không phải sản phẩm thực phẩm!</h3>
+        <div id="nonFoodCategory" class="nonfood-cat"></div>
+        <p id="nonFoodMessage" class="nonfood-msg"></p>
+        <p class="nonfood-hint">FoodScan chuyên tra cứu bao bì thực phẩm &amp; đồ uống. Vui lòng thử lại với ảnh chụp nhãn sản phẩm ăn uống hoặc nhập trực tiếp tên sản phẩm cần tìm.</p>
+        <div class="nonfood-actions">
+          <button id="nonFoodRetryImgBtn" type="button" class="nonfood-btn-primary">📸 Chọn / Chụp ảnh thực phẩm khác</button>
+          <button id="nonFoodFocusSearchBtn" type="button" class="nonfood-btn-secondary">🔎 Gõ tên thực phẩm để tìm</button>
+        </div>
+      </div>
+
+      <div id="welcomeCard" class="card welcome-card">
+        <img class="welcome-logo" src="/icons/logo.png" alt="FoodScan" />
+        <h2>Chào mừng đến với FoodScan</h2>
+        <p>Tải ảnh, dán ảnh bằng <b>Ctrl + V</b>, bật <b>Camera</b> hoặc nhập tên sản phẩm để tra cứu nhanh nguồn gốc, dinh dưỡng, lưu ý bảo quản và nơi mua uy tín.</p>
+        <div class="guide-grid">
+          <div class="guide-box">
+            <div class="guide-num">1</div>
+            <strong>Chụp hoặc tải ảnh</strong>
+            <span>Chụp đủ sáng, rõ tên sản phẩm hoặc mặt bảng thành phần.</span>
+          </div>
+          <div class="guide-box">
+            <div class="guide-num">2</div>
+            <strong>Tự động phân tích</strong>
+            <span>Đọc chữ tiếng Việt &amp; tiếng Anh, tự lọc bỏ chi tiết thừa.</span>
+          </div>
+          <div class="guide-box">
+            <div class="guide-num">3</div>
+            <strong>Thông tin trước, mua sau</strong>
+            <span>Ưu tiên trang chính hãng &amp; dinh dưỡng, kế tiếp là siêu thị uy tín.</span>
+          </div>
+        </div>
+        <div class="sample-wrap">
+          <div class="sample-label">✨ Chưa có ảnh? Bấm thử nhanh một sản phẩm mẫu:</div>
+          <div class="sample-chips">
+            <button type="button" class="sample-chip" data-query="Sữa tươi tiệt trùng Vinamilk 100% có đường 180ml">🥛 Sữa tươi Vinamilk 100%</button>
+            <button type="button" class="sample-chip" data-query="Mì ăn liền Hảo Hảo tôm chua cay 75g">🍜 Mì Hảo Hảo tôm chua cay</button>
+            <button type="button" class="sample-chip" data-query="Thức uống lúa mạch Nestlé Milo 180ml">🍫 Sữa lúa mạch Milo</button>
+            <button type="button" class="sample-chip" data-query="Yến mạch nguyên chất Quaker Oats">🥣 Yến mạch Quaker Oats</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="workingCard" class="card working-card hidden">
+        <div class="spinner-lg"></div>
+        <h3 id="workingTitle">Đang đọc chữ trên bao bì...</h3>
+        <p id="workingSub">Thường mất khoảng 30 – 50 giây, bạn vui lòng đợi một chút nhé.</p>
+      </div>
+
+      <!-- Khối 1: Tổng quan sản phẩm -->
+      <div id="heroCard" class="card hidden">
+        <div class="hero-top-row">
+          <div id="brandTagWrap"></div>
+          <div class="hero-actions">
+            <button id="copySummaryBtn" type="button" class="hero-action-btn">📋 Sao chép tóm tắt</button>
+            <button id="newScanBtn" type="button" class="hero-action-btn">🔄 Tra cứu mới</button>
+          </div>
+        </div>
+        <h2 id="productTitle" class="product-title"></h2>
+        <div id="productVariant" class="product-variant"></div>
+
+        <div id="ingSection" class="ing-section hidden">
+          <div class="ing-label">Thành phần chính trên bao bì:</div>
+          <div id="ingChips" class="tags-row"></div>
+        </div>
+
+        <div id="summaryGrid" class="summary-grid"></div>
+      </div>
+
+      <!-- Khối 2: Thông tin chi tiết & Chính hãng (TRƯỚC) -->
+      <div id="infoCard" class="card hidden">
+        <div class="section-heading">
+          <span>📘 Tìm hiểu chi tiết &amp; Trang chính hãng</span>
+          <span id="infoLinksCount" class="count-pill indigo">0 trang</span>
+        </div>
+        <div id="infoLinksList" class="links-list"></div>
+      </div>
+
+      <!-- Khối 3: Tham khảo giá & Nơi mua (SAU) -->
+      <div id="shopCard" class="card hidden">
+        <div class="section-heading">
+          <span>🛒 Tham khảo giá &amp; Nơi mua uy tín</span>
+          <span id="shopLinksCount" class="count-pill coral">0 nơi bán</span>
+        </div>
+        <div id="shopLinksList" class="links-list"></div>
+      </div>
+
+      <!-- Khối 4: Tiện ích phụ thu gọn -->
+      <div id="helpersWrap" class="helper-stack hidden">
+        <details class="helper-box">
+          <summary>
+            <span>🔎 Chưa đúng sản phẩm? Sửa tên để tìm lại</span>
+            <span style="font-size:12px;color:var(--muted);">Mở ▾</span>
+          </summary>
+          <div class="helper-body">
+            <div class="retry-bar">
+              <input id="queryInput" class="retry-input" type="text" placeholder="Nhập lại tên sản phẩm..." />
+              <button id="reSearchBtn" class="btn-soft" type="button">↻ Tìm lại</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="helper-box">
+          <summary>
+            <span>📝 Xem nguyên văn chữ đọc được trên bao bì</span>
+            <span style="font-size:12px;color:var(--muted);">Mở ▾</span>
+          </summary>
+          <div class="helper-body">
+            <div id="plainTextBox" class="plain-text-box"></div>
+            <button id="copyTextBtn" type="button" class="btn-copy">📋 Sao chép toàn bộ chữ</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lịch sử vừa xem -->
+  <section id="historyWrap" class="history-wrap">
+    <div class="card" style="padding:18px 22px;">
+      <div class="section-heading" style="margin-bottom:10px;font-size:15px;">
+        <span>🕘 Sản phẩm vừa xem</span>
+        <div class="history-head-actions">
+          <span id="historyCount" class="count-pill">0</span>
+          <button id="clearHistoryBtn" type="button" class="clear-history-btn">🗑️ Xoá lịch sử</button>
+        </div>
+      </div>
+      <div id="historyStrip" class="history-strip"></div>
+    </div>
+  </section>
+
+  <!-- Thanh nổi dưới đáy trên Điện thoại -->
+  <div id="mobileFabBar" class="mobile-fab-bar">
+    <label class="mobile-cam-btn" for="mobileCamInput" style="margin-bottom:0;min-height:50px;font-size:15.5px;">
+      <span>📸</span>
+      <span>Quét sản phẩm khác</span>
+    </label>
+  </div>
+
+  <!-- Chân trang gọn trên Laptop -->
+  <footer class="desktop-footer">
+    <div class="footer-inner">
+      <span><b>FoodScan</b> · Nhóm 8386 · Khoa CNTT – ĐH KHTN, ĐHQG-HCM</span>
+      <button id="installPhoneBtn" type="button" class="footer-install-btn">
+        <span>📲</span>
+        <span id="installPhoneBtnLabel">Cài App lên điện thoại</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Hộp thoại Mã QR Cài App lên Điện thoại -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button id="closeInstallModal" type="button" class="modal-close" aria-label="Đóng">✕</button>
+      <h3>📲 Cài FoodScan lên Điện thoại</h3>
+      <p class="sub">Quét mã QR bằng Camera điện thoại để mở và cài ứng dụng</p>
+      <div class="qr-frame">
+        <img id="installQrImg" alt="Mã QR cài FoodScan" />
+      </div>
+      <div id="installLanWrap" class="hidden" style="margin-top:8px;font-size:12px;color:var(--muted);">
+        Đổi địa chỉ Wi-Fi:
+        <select id="installLanSelect" style="padding:3px 7px;border-radius:7px;border:1px solid var(--border-strong);font-family:inherit;"></select>
+      </div>
+      <div id="installUrlBox" class="modal-url">Đang tải địa chỉ...</div>
+      <button id="copyInstallUrlBtn" type="button" class="btn-copy-link">📋 Sao chép đường dẫn</button>
+      <button id="startTunnelBtn" type="button" class="tunnel-btn">🌐 Bật link HTTPS / 4G (cài ứng dụng mọi mạng)</button>
+      <div id="tunnelMsg" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
+      <div class="modal-steps">
+        <b>Cách cài đặt (chỉ mất 15 giây):</b><br />
+        • <b>Android (Chrome):</b> Quét QR → bấm nút <i>"Cài đặt"</i> hiện ở đầu trang.<br />
+        • <b>iPhone (Safari):</b> Quét QR → bấm <i>Chia sẻ ⬆️</i> → chọn <i>"Thêm vào MH chính"</i>.<br />
+        <span id="installModalFootNote" style="color:var(--muted);">* Giữ phần mềm FoodScan trên Laptop đang mở khi sử dụng trên điện thoại.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hộp thoại hướng dẫn cài nhanh iOS -->
+  <div id="iosGuideModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button id="closeIosModal" type="button" class="modal-close" aria-label="Đóng">✕</button>
+      <h3>📲 Cài FoodScan lên iPhone</h3>
+      <p class="sub">Làm theo 3 bước nhỏ trên trình duyệt Safari:</p>
+      <div class="modal-steps" style="font-size:13.5px;line-height:1.7;">
+        1. Bấm biểu tượng <b>Chia sẻ (⬆️)</b> ở thanh dưới cùng Safari.<br />
+        2. Kéo xuống chọn <b>"Thêm vào MH chính"</b>.<br />
+        3. Bấm <b>"Thêm"</b> ở góc trên bên phải — biểu tượng <b>FoodScan</b> sẽ hiện ngay ngoài màn hình!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEME_STORAGE_KEY = 'foodscan_theme';
+    const HISTORY_STORAGE_KEY = 'foodscan_history_v2';
+    const MAX_HISTORY_ITEMS = 8;
+    const TEXT_ONLY_OCR_NOTE = '(Tra cứu trực tiếp bằng từ khóa — không có ảnh bao bì)';
+    const MISSING_KEY_WARNING = 'Chưa cấu hình GEMINI_API_KEY. Hãy dán khóa vào file .env (trên máy) hoặc thêm vào Secrets / Environment variables trên Cloud (Azure, Hugging Face...).';
+
+    const els = {
+      pwaBanner: document.getElementById('pwaBanner'),
+      pwaBannerMsg: document.getElementById('pwaBannerMsg'),
+      pwaInstallBtn: document.getElementById('pwaInstallBtn'),
+      pwaDismissBtn: document.getElementById('pwaDismissBtn'),
+      themeColorMeta: document.getElementById('themeColorMeta'),
+      appleStatusBarMeta: document.getElementById('appleStatusBarMeta'),
+      brandHome: document.getElementById('brandHome'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      statusPill: document.getElementById('statusPill'),
+      statusText: document.getElementById('statusText'),
+      dropzone: document.getElementById('dropzone'),
+      fileInput: document.getElementById('fileInput'),
+      dropPlaceholder: document.getElementById('dropPlaceholder'),
+      previewWrap: document.getElementById('previewWrap'),
+      previewImg: document.getElementById('previewImg'),
+      previewName: document.getElementById('previewName'),
+      changeImgBtn: document.getElementById('changeImgBtn'),
+      openCameraBtn: document.getElementById('openCameraBtn'),
+      cameraBox: document.getElementById('cameraBox'),
+      cameraVideo: document.getElementById('cameraVideo'),
+      snapCanvas: document.getElementById('snapCanvas'),
+      snapBtn: document.getElementById('snapBtn'),
+      mirrorBtn: document.getElementById('mirrorBtn'),
+      switchCamBtn: document.getElementById('switchCamBtn'),
+      closeCamBtn: document.getElementById('closeCamBtn'),
+      scanBtn: document.getElementById('scanBtn'),
+      scanBtnText: document.getElementById('scanBtnText'),
+      mobileCamInput: document.getElementById('mobileCamInput'),
+      mobileGalleryInput: document.getElementById('mobileGalleryInput'),
+      mobilePreview: document.getElementById('mobilePreview'),
+      mobilePreviewImg: document.getElementById('mobilePreviewImg'),
+      mobileFabBar: document.getElementById('mobileFabBar'),
+      quickQueryInput: document.getElementById('quickQueryInput'),
+      quickSearchBtn: document.getElementById('quickSearchBtn'),
+      progressList: document.getElementById('progressList'),
+      totalNote: document.getElementById('totalNote'),
+      errorBanner: document.getElementById('errorBanner'),
+      nonFoodCard: document.getElementById('nonFoodCard'),
+      nonFoodCategory: document.getElementById('nonFoodCategory'),
+      nonFoodMessage: document.getElementById('nonFoodMessage'),
+      nonFoodRetryImgBtn: document.getElementById('nonFoodRetryImgBtn'),
+      nonFoodFocusSearchBtn: document.getElementById('nonFoodFocusSearchBtn'),
+      welcomeCard: document.getElementById('welcomeCard'),
+      sampleChips: Array.from(document.querySelectorAll('.sample-chip')),
+      workingCard: document.getElementById('workingCard'),
+      workingTitle: document.getElementById('workingTitle'),
+      workingSub: document.getElementById('workingSub'),
+      heroCard: document.getElementById('heroCard'),
+      brandTagWrap: document.getElementById('brandTagWrap'),
+      copySummaryBtn: document.getElementById('copySummaryBtn'),
+      newScanBtn: document.getElementById('newScanBtn'),
+      productTitle: document.getElementById('productTitle'),
+      productVariant: document.getElementById('productVariant'),
+      ingSection: document.getElementById('ingSection'),
+      ingChips: document.getElementById('ingChips'),
+      summaryGrid: document.getElementById('summaryGrid'),
+      infoCard: document.getElementById('infoCard'),
+      infoLinksCount: document.getElementById('infoLinksCount'),
+      infoLinksList: document.getElementById('infoLinksList'),
+      shopCard: document.getElementById('shopCard'),
+      shopLinksCount: document.getElementById('shopLinksCount'),
+      shopLinksList: document.getElementById('shopLinksList'),
+      helpersWrap: document.getElementById('helpersWrap'),
+      queryInput: document.getElementById('queryInput'),
+      reSearchBtn: document.getElementById('reSearchBtn'),
+      plainTextBox: document.getElementById('plainTextBox'),
+      copyTextBtn: document.getElementById('copyTextBtn'),
+      historyWrap: document.getElementById('historyWrap'),
+      historyStrip: document.getElementById('historyStrip'),
+      historyCount: document.getElementById('historyCount'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      installPhoneBtn: document.getElementById('installPhoneBtn'),
+      installPhoneBtnLabel: document.getElementById('installPhoneBtnLabel'),
+      installModal: document.getElementById('installModal'),
+      closeInstallModal: document.getElementById('closeInstallModal'),
+      installQrImg: document.getElementById('installQrImg'),
+      installLanWrap: document.getElementById('installLanWrap'),
+      installLanSelect: document.getElementById('installLanSelect'),
+      installUrlBox: document.getElementById('installUrlBox'),
+      copyInstallUrlBtn: document.getElementById('copyInstallUrlBtn'),
+      startTunnelBtn: document.getElementById('startTunnelBtn'),
+      tunnelMsg: document.getElementById('tunnelMsg'),
+      installModalFootNote: document.getElementById('installModalFootNote'),
+      iosGuideModal: document.getElementById('iosGuideModal'),
+      closeIosModal: document.getElementById('closeIosModal'),
+    };
+
+    const isMobile = () =>
+      window.matchMedia('(max-width: 860px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    let systemReady = false;
+    let isScanning = false;
+    let selectedFile = null;
+    let previewUrl = '';
+    let mediaStream = null;
+    let currentFacing = 'environment';
+    let isMirrored = false;
+    let deferredPrompt = null;
+    let tunnelPoll = null;
+    let currentInstallUrl = '';
+    let currentState = { ocr: null, keywords: null, search: null, total_time: 0 };
+    let scanHistory = [];
+    let timerInterval = null;
+    let activeStepNum = 0;
+    let activeStepStart = 0;
+
+    /* Chuyển đổi giao diện Sáng / Tối (lưu vào localStorage) */
+    function applyTheme(theme, persist = false) {
+      const isDark = theme === 'dark';
+      if (isDark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      els.themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
+      els.themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      if (els.themeColorMeta) {
+        els.themeColorMeta.setAttribute('content', isDark ? '#181633' : '#FF5A36');
+      }
+      if (els.appleStatusBarMeta) {
+        els.appleStatusBarMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      }
+      if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch {}
+      }
+    }
+
+    (function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+      } catch {}
+      applyTheme(saved, false);
+    })();
+
+    els.themeToggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+
+    /* Sao chép văn bản an toàn (hỗ trợ cả HTTP mạng LAN & cửa sổ ứng dụng) */
+    async function copyToClipboard(text) {
+      if (!text) return false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch {
+        return false;
+      }
+    }
+
+    function flashButtonFeedback(btn, tempText, origText, ms = 1800) {
+      if (!btn) return;
+      if (btn._feedbackTimer) clearTimeout(btn._feedbackTimer);
+      btn.textContent = tempText;
+      btn.classList.add('copied');
+      btn._feedbackTimer = setTimeout(() => {
+        btn.textContent = origText;
+        btn.classList.remove('copied');
+        btn._feedbackTimer = null;
+      }, ms);
+    }
+
+    function stripMarkdown(text) {
+      return String(text || '')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/\*(.+?)\*/g, '$1')
+        .replace(/^#{1,6}\s*/gm, '')
+        .replace(/^\s*[-*]\s+/gm, '• ')
+        .replace(/\r\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function buildProductSummaryText() {
+      const k = currentState.keywords || {};
+      const s = currentState.search || {};
+      const lines = [];
+      if (k.brand) lines.push(`Thương hiệu: ${k.brand}`);
+      lines.push(`Sản phẩm: ${k.product_name || k.search_query || 'Sản phẩm thực phẩm'}`);
+      if (k.variant) lines.push(`Quy cách / Hương vị: ${k.variant}`);
+      const ings = Array.isArray(k.main_ingredients) ? k.main_ingredients.filter(Boolean) : [];
+      if (ings.length) lines.push(`Thành phần chính: ${ings.join(', ')}`);
+      const cleanSummary = stripMarkdown(s.summary || '');
+      if (cleanSummary) {
+        lines.push('');
+        lines.push(cleanSummary);
+      }
+      lines.push('');
+      lines.push('— Tra cứu bằng FoodScan');
+      return lines.join('\n');
+    }
+
+    function applyCloudCopy(isCloud) {
+      if (isCloud) {
+        els.installPhoneBtnLabel.textContent = 'Mở / Cài trên điện thoại';
+        els.installModalFootNote.textContent = '* Hệ thống đang chạy độc lập 24/7 trên Cloud — dùng mọi lúc không cần bật máy tính.';
+      } else {
+        els.installPhoneBtnLabel.textContent = 'Cài App lên điện thoại';
+        els.installModalFootNote.textContent = '* Giữ phần mềm FoodScan trên Laptop đang mở khi sử dụng trên điện thoại.';
+      }
+    }
+
+    function setPlainText(rawText, isTextOnly = false) {
+      if (isTextOnly) {
+        els.plainTextBox.textContent = TEXT_ONLY_OCR_NOTE;
+        els.copyTextBtn.classList.add('hidden');
+        return;
+      }
+      const clean = String(rawText || '').trim();
+      els.plainTextBox.textContent = clean || '(Không phát hiện được chữ rõ nét trên ảnh)';
+      els.copyTextBtn.classList.toggle('hidden', !clean);
+    }
+
+    // Đăng ký Service Worker cho ứng dụng web cài đặt được
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // Banner cài ứng dụng trên Android / iOS
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (isMobile() && !isStandalone()) {
+        els.pwaBanner.classList.add('show');
+      }
+    });
+    if (isIOS() && !isStandalone()) {
+      els.pwaBannerMsg.textContent = '📲 Thêm FoodScan vào màn hình chính';
+      els.pwaInstallBtn.textContent = 'Hướng dẫn';
+      els.pwaBanner.classList.add('show');
+    }
+    els.pwaInstallBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        els.pwaBanner.classList.remove('show');
+      } else if (isIOS()) {
+        els.iosGuideModal.classList.add('open');
+      }
+    });
+    els.pwaDismissBtn.addEventListener('click', () => els.pwaBanner.classList.remove('show'));
+    els.closeIosModal.addEventListener('click', () => els.iosGuideModal.classList.remove('open'));
+    els.iosGuideModal.addEventListener('click', (e) => {
+      if (e.target === els.iosGuideModal) els.iosGuideModal.classList.remove('open');
+    });
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function mdToHtml(block) {
+      const lines = esc(block).split(/\r?\n/);
+      let html = '';
+      let inList = false;
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) {
+          if (inList) { html += '</ul>'; inList = false; }
+          continue;
+        }
+        const fmt = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        if (/^[-•*]\s+/.test(line)) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${fmt.replace(/^[-•*]\s+/, '')}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${fmt}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function renderThreeSummaryBoxes(summaryText) {
+      const txt = (summaryText || '').trim();
+      if (!txt) {
+        return '<div class="info-panel intro"><div class="info-panel-title">✨ Giới thiệu sản phẩm</div><p>Đang tổng hợp thông tin...</p></div>';
+      }
+      const defs = [
+        { regex: /\*\*Mô tả sản phẩm:?\*\*/i, title: '✨ Giới thiệu sản phẩm', cls: 'intro' },
+        { regex: /\*\*Thành phần\s*\/?\s*dinh dưỡng[^*]*:?\*\*/i, title: '🥗 Dinh dưỡng & Thành phần nổi bật', cls: 'nutrition' },
+        { regex: /\*\*Lưu ý[^*]*:?\*\*/i, title: '🛡️ Lưu ý sử dụng & Bảo quản', cls: 'note' },
+      ];
+      const hits = [];
+      for (const d of defs) {
+        const m = d.regex.exec(txt);
+        if (m) hits.push({ ...d, start: m.index, end: m.index + m[0].length });
+      }
+      hits.sort((a, b) => a.start - b.start);
+
+      if (hits.length >= 2) {
+        return hits.map((h, i) => {
+          const nextStart = i + 1 < hits.length ? hits[i + 1].start : txt.length;
+          const body = txt.slice(h.end, nextStart).replace(/^[:\s-]+/, '').trim();
+          return `
+            <div class="info-panel ${h.cls}">
+              <div class="info-panel-title">${h.title}</div>
+              ${mdToHtml(body || 'Không có ghi chú thêm.')}
+            </div>
+          `;
+        }).join('');
+      }
+      return `<div class="info-panel intro"><div class="info-panel-title">✨ Tóm tắt sản phẩm</div>${mdToHtml(txt)}</div>`;
+    }
+
+    function getDomain(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); }
+      catch { return 'web'; }
+    }
+
+    function badgeClass(st) {
+      if (st === 'Trang chính hãng') return 't-official';
+      if (st === 'Dinh dưỡng & Sức khỏe') return 't-health';
+      if (st === 'Thông tin sản phẩm') return 't-info';
+      if (st === 'Sàn TMĐT') return 't-market';
+      return 't-store';
+    }
+
+    function renderLinkCard(r) {
+      const st = r.source_type || (r.category === 'shop' ? 'Siêu thị / Cửa hàng' : 'Thông tin sản phẩm');
+      return `
+        <a class="source-card" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="source-top">
+            <div class="source-badges">
+              <span class="domain-tag">${esc(getDomain(r.url))}</span>
+              <span class="type-tag ${badgeClass(st)}">${esc(st)}</span>
+            </div>
+            <span class="source-open">Xem trang ↗</span>
+          </div>
+          <div class="source-title">${esc(r.title)}</div>
+          ${r.snippet ? `<div class="source-snippet">${esc(r.snippet)}</div>` : ''}
+        </a>
+      `;
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        els.errorBanner.classList.remove('active');
+        els.errorBanner.textContent = '';
+      } else {
+        els.errorBanner.textContent = '⚠️ ' + msg;
+        els.errorBanner.classList.add('active');
+      }
+    }
+
+    function updateScanBtn() {
+      if (isScanning) {
+        els.scanBtn.disabled = true;
+        els.scanBtnText.textContent = 'Đang phân tích & tra cứu...';
+      } else if (!systemReady) {
+        els.scanBtn.disabled = true;
+        els.scanBtnText.textContent = 'Đang khởi động...';
+      } else if (!selectedFile) {
+        els.scanBtn.disabled = true;
+        els.scanBtnText.textContent = 'Chọn, dán hoặc chụp ảnh để bắt đầu';
+      } else {
+        els.scanBtn.disabled = false;
+        els.scanBtnText.textContent = 'Phân tích & Tra cứu ngay';
+      }
+    }
+
+    function setSearchControlsBusy(busy) {
+      els.quickSearchBtn.disabled = busy;
+      els.quickSearchBtn.textContent = busy ? 'Đang tìm...' : 'Tìm';
+      els.reSearchBtn.disabled = busy;
+      els.reSearchBtn.textContent = busy ? 'Đang tìm...' : '↻ Tìm lại';
+      for (const chip of els.sampleChips) {
+        chip.disabled = busy;
+      }
+      updateScanBtn();
+    }
+
+    function resetProgress() {
+      clearInterval(timerInterval);
+      activeStepNum = 0;
+      for (const n of [1, 2, 3]) {
+        const el = document.getElementById(`step${n}`);
+        el.className = 'prog-step';
+        document.getElementById(`step${n}Icon`).textContent = String(n);
+        document.getElementById(`step${n}Time`).textContent = '—';
+      }
+      els.totalNote.classList.add('hidden');
+    }
+
+    function resetToWelcome(clearPreview = false) {
+      if (isScanning) return;
+      stopCamera();
+      showError('');
+      els.nonFoodCard.classList.add('hidden');
+      els.workingCard.classList.add('hidden');
+      els.heroCard.classList.add('hidden');
+      els.infoCard.classList.add('hidden');
+      els.shopCard.classList.add('hidden');
+      els.helpersWrap.classList.add('hidden');
+      els.mobileFabBar.classList.remove('show');
+      resetProgress();
+      els.progressList.classList.remove('active');
+      els.welcomeCard.classList.remove('hidden');
+      currentState = { ocr: null, keywords: null, search: null, total_time: 0 };
+      els.plainTextBox.textContent = '';
+      els.copyTextBtn.classList.add('hidden');
+      if (clearPreview) {
+        selectedFile = null;
+        previewUrl = '';
+        els.previewImg.removeAttribute('src');
+        els.previewName.textContent = '';
+        els.dropPlaceholder.style.display = '';
+        els.previewWrap.classList.remove('active');
+        els.mobilePreviewImg.removeAttribute('src');
+        els.mobilePreview.classList.remove('active');
+        els.quickQueryInput.value = '';
+        els.queryInput.value = '';
+        updateScanBtn();
+      }
+    }
+
+    function setStepRunning(n, msg) {
+      clearInterval(timerInterval);
+      activeStepNum = n;
+      activeStepStart = performance.now();
+      const el = document.getElementById(`step${n}`);
+      el.className = 'prog-step running';
+      document.getElementById(`step${n}Icon`).textContent = '◌';
+      if (msg) els.workingTitle.textContent = msg;
+      timerInterval = setInterval(() => {
+        const sec = ((performance.now() - activeStepStart) / 1000).toFixed(1);
+        document.getElementById(`step${n}Time`).textContent = `${sec}s`;
+      }, 100);
+    }
+
+    function setStepDone(n, sec) {
+      if (activeStepNum === n) clearInterval(timerInterval);
+      const el = document.getElementById(`step${n}`);
+      el.className = 'prog-step done';
+      document.getElementById(`step${n}Icon`).textContent = '✓';
+      document.getElementById(`step${n}Time`).textContent = `${Number(sec || 0).toFixed(1)}s`;
+    }
+
+    function setPreview(url, name) {
+      previewUrl = url;
+      els.previewImg.src = url;
+      els.previewName.textContent = name;
+      els.dropPlaceholder.style.display = 'none';
+      els.previewWrap.classList.add('active');
+      els.mobilePreviewImg.src = url;
+      els.mobilePreview.classList.add('active');
+      updateScanBtn();
+    }
+
+    function createTinyThumb(dataUrl, maxSide = 160) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string' || dataUrl === '/icons/logo.png') {
+          resolve('/icons/logo.png');
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let { width, height } = img;
+            if (!width || !height) {
+              resolve('/icons/logo.png');
+              return;
+            }
+            const scale = Math.min(maxSide / width, maxSide / height, 1);
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+            const c = document.createElement('canvas');
+            c.width = width;
+            c.height = height;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            const tiny = c.toDataURL('image/jpeg', 0.72);
+            resolve(tiny && tiny.startsWith('data:image/') ? tiny : '/icons/logo.png');
+          } catch {
+            resolve('/icons/logo.png');
+          }
+        };
+        img.onerror = () => resolve('/icons/logo.png');
+        img.src = dataUrl;
+      });
+    }
+
+    function compressForUpload(file, maxSide = 1600, quality = 0.88) {
+      return new Promise((resolve) => {
+        if (file.size < 1.2 * 1024 * 1024) {
+          resolve(file);
+          return;
+        }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          const scale = Math.min(maxSide / width, maxSide / height, 1);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+          const c = document.createElement('canvas');
+          c.width = width;
+          c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          c.toBlob(
+            (blob) => resolve(blob ? new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }) : file),
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
+    async function selectFile(file, autoScan = false) {
+      if (!file) return;
+      stopCamera();
+      showError('');
+      const prepared = await compressForUpload(file);
+      selectedFile = prepared;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreview(e.target.result, file.name || 'anh_bao_bi.jpg');
+        if (autoScan && systemReady && !isScanning) {
+          startScan();
+        }
+      };
+      reader.readAsDataURL(prepared);
+    }
+
+    /* Dán ảnh nhanh bằng Ctrl + V trên Laptop */
+    window.addEventListener('paste', (e) => {
+      const active = document.activeElement;
+      if (active === els.queryInput || active === els.quickQueryInput) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+            const f = new File([blob], `clipboard_${stamp}.png`, { type: blob.type });
+            selectFile(f, false);
+            e.preventDefault();
+            break;
+          }
+        }
+      }
+    });
+
+    /* Camera thiết bị (Laptop Webcam) */
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      els.cameraVideo.srcObject = null;
+      els.cameraBox.classList.add('hidden');
+      els.dropzone.classList.remove('hidden');
+      els.openCameraBtn.classList.remove('hidden');
+    }
+
+    async function startCamera() {
+      showError('');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError('Thiết bị này chưa cho phép bật Camera trực tiếp. Bạn có thể chọn tải ảnh từ máy.');
+        return;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      try {
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: currentFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          });
+        } catch {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        els.cameraVideo.srcObject = mediaStream;
+        await els.cameraVideo.play().catch(() => {});
+        els.dropzone.classList.add('hidden');
+        els.openCameraBtn.classList.add('hidden');
+        els.cameraBox.classList.remove('hidden');
+      } catch (err) {
+        stopCamera();
+        const msg = err && err.name === 'NotAllowedError'
+          ? 'Bạn chưa cấp quyền Camera cho ứng dụng. Hãy cho phép quyền Camera rồi thử lại.'
+          : 'Không tìm thấy hoặc không mở được Camera của thiết bị.';
+        showError(msg);
+      }
+    }
+
+    function captureSnapshot() {
+      const w = els.cameraVideo.videoWidth;
+      const h = els.cameraVideo.videoHeight;
+      if (!w || !h) {
+        showError('Camera đang lấy nét, vui lòng đợi 1 giây rồi bấm chụp lại.');
+        return;
+      }
+      els.snapCanvas.width = w;
+      els.snapCanvas.height = h;
+      const ctx = els.snapCanvas.getContext('2d');
+      ctx.save();
+      if (isMirrored) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(els.cameraVideo, 0, 0, w, h);
+      ctx.restore();
+      els.snapCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const f = new File([blob], `camera_${stamp}.jpg`, { type: 'image/jpeg' });
+        selectFile(f, false);
+      }, 'image/jpeg', 0.92);
+    }
+
+    /* Hộp thoại cài App lên điện thoại (ở chân trang Laptop) */
+    function closeInstallModalDialog() {
+      els.installModal.classList.remove('open');
+      clearInterval(tunnelPoll);
+    }
+
+    async function refreshInstallInfo(prefer = '') {
+      try {
+        const port = window.location.port || '8080';
+        const qs = new URLSearchParams({ port });
+        if (prefer) qs.set('prefer', prefer);
+        const res = await fetch('/api/install-info?' + qs.toString());
+        if (!res.ok) return;
+        const d = await res.json();
+        currentInstallUrl = d.install_url || '';
+        els.installQrImg.src = d.qr_svg;
+        els.installUrlBox.textContent = currentInstallUrl || 'Không xác định được đường dẫn';
+        applyCloudCopy(Boolean(d.is_cloud));
+
+        const options = [];
+        if (d.tunnel_url) options.push({ label: '🌐 4G / HTTPS: ' + d.tunnel_url.replace(/^https?:\/\//, ''), val: d.tunnel_url });
+        for (const u of (d.lan_urls || [])) {
+          options.push({ label: '📶 Wi-Fi: ' + u.replace(/^https?:\/\//, ''), val: u });
+        }
+        if (options.length > 1) {
+          els.installLanWrap.classList.remove('hidden');
+          els.installLanSelect.innerHTML = options
+            .map(o => `<option value="${esc(o.val)}" ${o.val === d.install_url ? 'selected' : ''}>${esc(o.label)}</option>`)
+            .join('');
+        } else {
+          els.installLanWrap.classList.add('hidden');
+        }
+
+        if (d.is_cloud) {
+          els.startTunnelBtn.classList.add('hidden');
+          els.tunnelMsg.textContent = '✓ Đang chạy trên Cloud 24/7 (HTTPS cố định — mọi điện thoại đều mở và cài được ngay!).';
+          clearInterval(tunnelPoll);
+        } else if (d.tunnel_url) {
+          els.startTunnelBtn.classList.remove('hidden');
+          els.startTunnelBtn.disabled = false;
+          els.startTunnelBtn.textContent = '✓ Đã bật link HTTPS / 4G (đang dùng trên mã QR)';
+          els.tunnelMsg.textContent = 'Điện thoại dùng 4G hay Wi-Fi nào cũng quét & cài được!';
+          clearInterval(tunnelPoll);
+        } else if (d.tunnel_starting) {
+          els.startTunnelBtn.classList.remove('hidden');
+          els.startTunnelBtn.disabled = true;
+          els.startTunnelBtn.textContent = '⏳ Đang tạo đường dẫn HTTPS (lần đầu tải ~30MB)...';
+          els.tunnelMsg.textContent = 'Vui lòng chờ khoảng 10–25 giây...';
+        } else {
+          els.startTunnelBtn.classList.remove('hidden');
+          els.startTunnelBtn.disabled = false;
+          els.startTunnelBtn.textContent = '🌐 Bật link HTTPS / 4G (cài ứng dụng mọi mạng)';
+          els.tunnelMsg.textContent = d.tunnel_error || 'Mặc định đang dùng mạng Wi-Fi chung với máy tính.';
+          clearInterval(tunnelPoll);
+        }
+      } catch {
+        currentInstallUrl = '';
+        els.installUrlBox.textContent = 'Không tải được địa chỉ kết nối, vui lòng thử lại.';
+      }
+    }
+
+    els.installPhoneBtn.addEventListener('click', () => {
+      els.installModal.classList.add('open');
+      refreshInstallInfo();
+    });
+    els.closeInstallModal.addEventListener('click', closeInstallModalDialog);
+    els.installModal.addEventListener('click', (e) => {
+      if (e.target === els.installModal) closeInstallModalDialog();
+    });
+    els.installLanSelect.addEventListener('change', (e) => refreshInstallInfo(e.target.value));
+    els.copyInstallUrlBtn.addEventListener('click', async () => {
+      const urlToCopy = currentInstallUrl || '';
+      if (!urlToCopy) return;
+      const ok = await copyToClipboard(urlToCopy);
+      if (ok) {
+        flashButtonFeedback(els.copyInstallUrlBtn, '✓ Đã sao chép link!', '📋 Sao chép đường dẫn');
+      }
+    });
+    els.startTunnelBtn.addEventListener('click', async () => {
+      const port = window.location.port || '8080';
+      els.startTunnelBtn.disabled = true;
+      els.startTunnelBtn.textContent = '⏳ Đang khởi tạo đường dẫn HTTPS...';
+      try {
+        await fetch(`/api/install-info/start-tunnel?port=${encodeURIComponent(port)}`, { method: 'POST' });
+        clearInterval(tunnelPoll);
+        tunnelPoll = setInterval(() => refreshInstallInfo(), 2000);
+      } catch {
+        els.startTunnelBtn.disabled = false;
+        els.startTunnelBtn.textContent = '🌐 Bật link HTTPS / 4G (cài ứng dụng mọi mạng)';
+        els.tunnelMsg.textContent = 'Không thể khởi tạo đường dẫn HTTPS lúc này.';
+      }
+    });
+
+    function showNonFoodWarning(category, warning) {
+      els.workingCard.classList.add('hidden');
+      els.heroCard.classList.add('hidden');
+      els.infoCard.classList.add('hidden');
+      els.shopCard.classList.add('hidden');
+      els.nonFoodCategory.textContent = 'Nhận diện: ' + (category || 'Ngoài lĩnh vực thực phẩm');
+      els.nonFoodMessage.textContent = warning || 'Nội dung này không thuộc nhóm thực phẩm hoặc đồ uống.';
+      els.nonFoodCard.classList.remove('hidden');
+      els.helpersWrap.classList.remove('hidden');
+      if (isMobile()) {
+        els.mobileFabBar.classList.add('show');
+        setTimeout(() => els.nonFoodCard.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+      }
+    }
+
+    function setStepSkipped(n, label) {
+      if (activeStepNum === n) clearInterval(timerInterval);
+      const el = document.getElementById(`step${n}`);
+      el.className = 'prog-step';
+      document.getElementById(`step${n}Icon`).textContent = '—';
+      document.getElementById(`step${n}Time`).textContent = label;
+    }
+
+    /* Hiển thị kết quả */
+    function renderProductHeader(k) {
+      els.nonFoodCard.classList.add('hidden');
+      els.heroCard.classList.remove('hidden');
+      els.brandTagWrap.innerHTML = k.brand ? `<span class="brand-tag">${esc(k.brand)}</span>` : '';
+      els.productTitle.textContent = k.product_name || k.search_query || 'Sản phẩm thực phẩm';
+      els.productVariant.textContent = k.variant || '';
+      const ings = k.main_ingredients || [];
+      if (ings.length) {
+        els.ingSection.classList.remove('hidden');
+        els.ingChips.innerHTML = ings.map(i => `<span class="ing-chip">${esc(i)}</span>`).join('');
+      } else {
+        els.ingSection.classList.add('hidden');
+      }
+      els.queryInput.value = k.search_query || k.product_name || '';
+      if (els.copySummaryBtn._feedbackTimer) {
+        clearTimeout(els.copySummaryBtn._feedbackTimer);
+        els.copySummaryBtn._feedbackTimer = null;
+      }
+      els.copySummaryBtn.textContent = '📋 Sao chép tóm tắt';
+      els.copySummaryBtn.classList.remove('copied');
+    }
+
+    function renderSearchResults(s) {
+      els.workingCard.classList.add('hidden');
+      els.heroCard.classList.remove('hidden');
+      els.summaryGrid.innerHTML = renderThreeSummaryBoxes(s.summary);
+
+      const all = s.results || [];
+      const infoList = Array.isArray(s.info_results) ? s.info_results : all.filter(r => r.category !== 'shop');
+      const shopList = Array.isArray(s.shop_results) ? s.shop_results : all.filter(r => r.category === 'shop');
+
+      els.infoCard.classList.remove('hidden');
+      els.infoLinksCount.textContent = `${infoList.length} trang`;
+      els.infoLinksList.innerHTML = infoList.length
+        ? infoList.map(renderLinkCard).join('')
+        : '<div class="empty-note">Chưa có bài viết giới thiệu riêng — bạn có thể xem bản tóm tắt phía trên.</div>';
+
+      els.shopCard.classList.remove('hidden');
+      els.shopLinksCount.textContent = `${shopList.length} nơi bán`;
+      els.shopLinksList.innerHTML = shopList.length
+        ? shopList.map(renderLinkCard).join('')
+        : '<div class="empty-note">Chưa tìm thấy trang mua sắm phù hợp. Bạn có thể sửa tên ở mục bên dưới để tìm lại.</div>';
+
+      els.helpersWrap.classList.remove('hidden');
+
+      if (isMobile()) {
+        els.mobileFabBar.classList.add('show');
+        setTimeout(() => els.heroCard.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+      }
+    }
+
+    /* Lịch sử tra cứu lưu bền vững trong localStorage (tối đa 8 mục) */
+    function safeThumbSrc(src) {
+      if (typeof src === 'string' && (src.startsWith('data:image/') || src.startsWith('/icons/'))) {
+        return src;
+      }
+      return '/icons/logo.png';
+    }
+
+    function historyItemKey(item) {
+      if (item.mode === 'text' || !item.ocr) {
+        const label = (item.keywords?.search_query || item.keywords?.product_name || item.image || '').trim().toLowerCase();
+        return 'text:' + label;
+      }
+      return 'img:' + String(item.image || '').trim().toLowerCase();
+    }
+
+    function saveHistory() {
+      const list = scanHistory.slice(0, MAX_HISTORY_ITEMS);
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+      } catch {
+        // Nếu bộ nhớ trình duyệt gần đầy, chuyển ảnh thu nhỏ sang logo mặc định rồi lưu lại
+        try {
+          const slim = list.map((it) => ({ ...it, thumb: '/icons/logo.png' }));
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(slim));
+        } catch {}
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
+        scanHistory = parsed
+          .filter((it) => it && typeof it === 'object' && it.keywords && it.search)
+          .slice(0, MAX_HISTORY_ITEMS)
+          .map((it) => ({
+            ...it,
+            thumb: safeThumbSrc(it.thumb),
+            mode: it.mode === 'text' || !it.ocr ? 'text' : 'image',
+          }));
+      } catch {
+        scanHistory = [];
+      }
+      renderHistory();
+    }
+
+    async function addHistoryItem(entry) {
+      const tinyThumb = entry.mode === 'text'
+        ? '/icons/logo.png'
+        : await createTinyThumb(entry.thumb, 160);
+      const item = {
+        mode: entry.mode === 'text' || !entry.ocr ? 'text' : 'image',
+        image: entry.image || 'Sản phẩm',
+        thumb: safeThumbSrc(tinyThumb),
+        ocr: entry.ocr || null,
+        keywords: entry.keywords,
+        search: entry.search,
+        total_time: Number(entry.total_time || 0),
+      };
+      const key = historyItemKey(item);
+      scanHistory = [
+        item,
+        ...scanHistory.filter((h) => historyItemKey(h) !== key),
+      ].slice(0, MAX_HISTORY_ITEMS);
+      saveHistory();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (!scanHistory.length) {
+        els.historyWrap.classList.remove('active');
+        return;
+      }
+      els.historyWrap.classList.add('active');
+      els.historyCount.textContent = String(scanHistory.length);
+      els.historyStrip.innerHTML = '';
+      scanHistory.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'history-chip';
+        const isText = item.mode === 'text' || !item.ocr;
+        const title = item.keywords?.product_name || item.keywords?.search_query || item.image;
+        const subBrand = item.keywords?.brand || (isText ? 'Tìm theo tên' : 'Thực phẩm');
+        const timeLabel = `${Number(item.total_time || 0).toFixed(1)}s`;
+        btn.innerHTML = `
+          <img src="${esc(safeThumbSrc(item.thumb))}" alt="" />
+          <div>
+            <div class="history-name">${esc(title)}</div>
+            <div class="history-sub">${esc(subBrand)} · ${esc(timeLabel)}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          if (isScanning) return;
+          stopCamera();
+          showError('');
+          currentState = {
+            ocr: item.ocr || null,
+            keywords: item.keywords,
+            search: item.search,
+            total_time: item.total_time || 0,
+          };
+          els.welcomeCard.classList.add('hidden');
+          els.workingCard.classList.add('hidden');
+          els.nonFoodCard.classList.add('hidden');
+          if (isText) {
+            resetProgress();
+            els.progressList.classList.remove('active');
+            els.quickQueryInput.value = item.keywords?.search_query || item.keywords?.product_name || '';
+            setPlainText('', true);
+          } else {
+            setPreview(safeThumbSrc(item.thumb), item.image || 'anh_bao_bi.jpg');
+            els.progressList.classList.add('active');
+            resetProgress();
+            setStepDone(1, item.ocr.ocr_time);
+            setStepDone(2, item.keywords.kw_time);
+            setStepDone(3, item.search.search_time);
+            els.totalNote.textContent = `✓ Hoàn tất trong ${item.total_time} giây`;
+            els.totalNote.classList.remove('hidden');
+            setPlainText(item.ocr.raw_text || '', false);
+          }
+          renderProductHeader(item.keywords);
+          renderSearchResults(item.search);
+        };
+        els.historyStrip.appendChild(btn);
+      });
+    }
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      scanHistory = [];
+      try { localStorage.removeItem(HISTORY_STORAGE_KEY); } catch {}
+      renderHistory();
+    });
+
+    async function startScan() {
+      if (isScanning || !systemReady || !selectedFile) return;
+      isScanning = true;
+      showError('');
+      els.progressList.classList.add('active');
+      resetProgress();
+      setSearchControlsBusy(true);
+
+      els.welcomeCard.classList.add('hidden');
+      els.nonFoodCard.classList.add('hidden');
+      els.heroCard.classList.add('hidden');
+      els.infoCard.classList.add('hidden');
+      els.shopCard.classList.add('hidden');
+      els.helpersWrap.classList.add('hidden');
+      els.mobileFabBar.classList.remove('show');
+      els.workingCard.classList.remove('hidden');
+      els.workingTitle.textContent = 'Đang đọc chữ trên bao bì...';
+      els.workingSub.textContent = 'Thường mất khoảng 30 – 50 giây, bạn vui lòng đợi một chút nhé.';
+      els.summaryGrid.innerHTML = '';
+
+      if (isMobile()) {
+        setTimeout(() => els.workingCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+      }
+
+      currentState = { ocr: null, keywords: null, search: null, total_time: 0 };
+      const thumbSnapshot = previewUrl;
+      const form = new FormData();
+      form.append('file', selectedFile);
+
+      try {
+        const res = await fetch('/api/scan', { method: 'POST', body: form });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || 'Hệ thống đang bận, vui lòng thử lại.');
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const chunks = buffer.split('\n\n');
+          buffer = chunks.pop() || '';
+
+          for (const chunk of chunks) {
+            let ev = 'message';
+            let dataStr = '';
+            for (const line of chunk.split('\n')) {
+              if (line.startsWith('event:')) ev = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const msg = JSON.parse(dataStr);
+
+            if (ev === 'status') {
+              setStepRunning(msg.step, msg.message);
+            } else if (ev === 'ocr') {
+              currentState.ocr = msg;
+              setStepDone(1, msg.ocr_time);
+              setPlainText(msg.raw_text || '', false);
+            } else if (ev === 'keywords') {
+              currentState.keywords = msg;
+              setStepDone(2, msg.kw_time);
+              if (msg.is_food === false) {
+                setStepSkipped(3, 'Bỏ qua');
+                showNonFoodWarning(msg.detected_category, msg.non_food_warning);
+              } else {
+                renderProductHeader(msg);
+                els.summaryGrid.innerHTML = '<div class="empty-note">⏳ Đang tìm trang chính hãng &amp; tổng hợp thông tin...</div>';
+              }
+            } else if (ev === 'non_food') {
+              setStepSkipped(3, 'Bỏ qua');
+              showNonFoodWarning(msg.detected_category, msg.non_food_warning);
+            } else if (ev === 'search') {
+              currentState.search = msg;
+              setStepDone(3, msg.search_time);
+              renderSearchResults(msg);
+            } else if (ev === 'done') {
+              currentState.total_time = msg.total_time;
+              els.totalNote.textContent = `✓ Hoàn tất trong ${msg.total_time} giây`;
+              els.totalNote.classList.remove('hidden');
+              if (currentState.ocr && currentState.keywords && currentState.search) {
+                await addHistoryItem({
+                  mode: 'image',
+                  image: msg.image,
+                  thumb: thumbSnapshot,
+                  ocr: currentState.ocr,
+                  keywords: currentState.keywords,
+                  search: currentState.search,
+                  total_time: msg.total_time,
+                });
+              }
+            } else if (ev === 'error') {
+              throw new Error(msg.message);
+            }
+          }
+        }
+      } catch (e) {
+        clearInterval(timerInterval);
+        els.workingCard.classList.add('hidden');
+        if (!currentState.keywords) els.welcomeCard.classList.remove('hidden');
+        showError(e.message || 'Không kết nối được tới máy chủ FoodScan.');
+      } finally {
+        isScanning = false;
+        setSearchControlsBusy(false);
+      }
+    }
+
+    /* Tra cứu thống nhất bằng tên sản phẩm (Tìm nhanh không cần ảnh & Tìm lại sau khi quét) */
+    async function runTextSearch(rawQuery, { keepOcrContext = false } = {}) {
+      const q = String(rawQuery || '').trim();
+      if (!q || isScanning) return;
+
+      const prevHadResult = Boolean(
+        currentState.search && currentState.keywords && currentState.keywords.is_food !== false
+      );
+      const prevHadNonFood = !els.nonFoodCard.classList.contains('hidden');
+
+      isScanning = true;
+      stopCamera();
+      showError('');
+      setSearchControlsBusy(true);
+
+      els.quickQueryInput.value = q;
+      els.queryInput.value = q;
+
+      els.welcomeCard.classList.add('hidden');
+      els.nonFoodCard.classList.add('hidden');
+      els.heroCard.classList.add('hidden');
+      els.infoCard.classList.add('hidden');
+      els.shopCard.classList.add('hidden');
+      els.helpersWrap.classList.add('hidden');
+      els.mobileFabBar.classList.remove('show');
+      els.workingCard.classList.remove('hidden');
+      els.workingTitle.textContent = 'Đang kiểm tra & tra cứu thông tin sản phẩm...';
+      els.workingSub.textContent = 'Thường chỉ mất khoảng 5 – 12 giây, bạn vui lòng đợi một chút nhé.';
+
+      if (keepOcrContext) {
+        els.progressList.classList.add('active');
+        setStepRunning(3, 'Đang kiểm tra & tra cứu thông tin sản phẩm...');
+      } else {
+        resetProgress();
+        els.progressList.classList.remove('active');
+      }
+
+      if (isMobile()) {
+        setTimeout(() => els.workingCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+      }
+
+      try {
+        const res = await fetch('/api/search-only', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: q,
+            keywords: keepOcrContext ? (currentState.keywords || {}) : {},
+            raw_text: keepOcrContext ? (currentState.ocr?.raw_text || '') : '',
+            keep_ocr_context: keepOcrContext,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: '' }));
+          throw new Error(err.detail || 'Không thể tra cứu lúc này, vui lòng thử lại.');
+        }
+        const data = await res.json();
+
+        if (data.is_food === false) {
+          if (keepOcrContext) {
+            setStepSkipped(3, 'Đã chặn');
+          } else {
+            currentState.ocr = null;
+            setPlainText('', true);
+          }
+          currentState.keywords = {
+            brand: '',
+            product_name: q,
+            variant: '',
+            main_ingredients: [],
+            search_query: q,
+            is_food: false,
+          };
+          currentState.search = null;
+          els.queryInput.value = q;
+          showNonFoodWarning(data.detected_category, data.non_food_warning);
+          return;
+        }
+
+        const nextKw = data.keywords || {
+          brand: '',
+          product_name: q,
+          variant: '',
+          main_ingredients: [],
+          search_query: q,
+          is_food: true,
+        };
+        if (keepOcrContext && nextKw.kw_time == null && currentState.keywords?.kw_time != null) {
+          nextKw.kw_time = currentState.keywords.kw_time;
+        }
+        const searchSec = Number(data.search_time || 0);
+
+        if (!keepOcrContext) {
+          currentState.ocr = null;
+          setPlainText('', true);
+          resetProgress();
+          els.progressList.classList.remove('active');
+        } else {
+          setStepDone(3, searchSec);
+        }
+
+        currentState.keywords = nextKw;
+        currentState.search = data;
+        currentState.total_time = Number(searchSec.toFixed(1));
+
+        els.queryInput.value = nextKw.search_query || q;
+        els.quickQueryInput.value = q;
+
+        renderProductHeader(nextKw);
+        renderSearchResults(data);
+
+        await addHistoryItem({
+          mode: keepOcrContext && currentState.ocr ? 'image' : 'text',
+          image: keepOcrContext && currentState.ocr ? (els.previewName.textContent || q) : q,
+          thumb: keepOcrContext && currentState.ocr ? (previewUrl || '/icons/logo.png') : '/icons/logo.png',
+          ocr: keepOcrContext ? currentState.ocr : null,
+          keywords: nextKw,
+          search: data,
+          total_time: Number(searchSec.toFixed(1)),
+        });
+      } catch (e) {
+        clearInterval(timerInterval);
+        els.workingCard.classList.add('hidden');
+        if (prevHadResult) {
+          els.heroCard.classList.remove('hidden');
+          els.infoCard.classList.remove('hidden');
+          els.shopCard.classList.remove('hidden');
+          els.helpersWrap.classList.remove('hidden');
+        } else if (prevHadNonFood) {
+          els.nonFoodCard.classList.remove('hidden');
+          els.helpersWrap.classList.remove('hidden');
+        } else {
+          els.welcomeCard.classList.remove('hidden');
+        }
+        showError(e.message || 'Không thể kết nối máy chủ FoodScan để tra cứu.');
+      } finally {
+        isScanning = false;
+        setSearchControlsBusy(false);
+      }
+    }
+
+    // Bấm logo / tên FoodScan để về màn hình chào
+    els.brandHome.addEventListener('click', () => {
+      if (!isScanning) resetToWelcome(false);
+    });
+    els.brandHome.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !isScanning) {
+        e.preventDefault();
+        resetToWelcome(false);
+      }
+    });
+
+    // Kéo thả & chọn ảnh trên Laptop
+    els.dropzone.addEventListener('click', () => els.fileInput.click());
+    els.changeImgBtn.addEventListener('click', (e) => { e.stopPropagation(); els.fileInput.click(); });
+    els.fileInput.addEventListener('change', (e) => { selectFile(e.target.files[0], false); e.target.value = ''; });
+    els.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropzone.classList.add('dragover'); });
+    els.dropzone.addEventListener('dragleave', () => els.dropzone.classList.remove('dragover'));
+    els.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0], false);
+    });
+
+    // Chụp & chọn ảnh trên Điện thoại (tự nén & tự chạy tra cứu ngay sau khi chụp)
+    els.mobileCamInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) selectFile(e.target.files[0], true);
+      e.target.value = '';
+    });
+    els.mobileGalleryInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) selectFile(e.target.files[0], true);
+      e.target.value = '';
+    });
+
+    // Webcam Laptop
+    els.openCameraBtn.addEventListener('click', startCamera);
+    els.closeCamBtn.addEventListener('click', stopCamera);
+    els.mirrorBtn.addEventListener('click', () => {
+      isMirrored = !isMirrored;
+      els.cameraVideo.classList.toggle('mirrored', isMirrored);
+    });
+    els.switchCamBtn.addEventListener('click', () => {
+      currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+    els.snapBtn.addEventListener('click', captureSnapshot);
+    window.addEventListener('beforeunload', stopCamera);
+
+    // Quét ảnh & Tìm nhanh theo tên
+    els.scanBtn.addEventListener('click', startScan);
+    els.quickSearchBtn.addEventListener('click', () => {
+      runTextSearch(els.quickQueryInput.value, { keepOcrContext: false });
+    });
+    els.quickQueryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runTextSearch(els.quickQueryInput.value, { keepOcrContext: false });
+      }
+    });
+    for (const chip of els.sampleChips) {
+      chip.addEventListener('click', () => {
+        const q = chip.getAttribute('data-query') || chip.textContent;
+        runTextSearch(q, { keepOcrContext: false });
+      });
+    }
+
+    // Tìm lại sau khi quét
+    els.reSearchBtn.addEventListener('click', () => {
+      runTextSearch(els.queryInput.value, { keepOcrContext: Boolean(currentState.ocr?.raw_text) });
+    });
+    els.queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runTextSearch(els.queryInput.value, { keepOcrContext: Boolean(currentState.ocr?.raw_text) });
+      }
+    });
+
+    // Nút khôi phục trên thẻ cảnh báo ngoài thực phẩm
+    els.nonFoodRetryImgBtn.addEventListener('click', () => {
+      if (isMobile()) {
+        els.mobileCamInput.click();
+      } else {
+        els.fileInput.click();
+      }
+    });
+    els.nonFoodFocusSearchBtn.addEventListener('click', () => {
+      els.quickQueryInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        els.quickQueryInput.focus();
+        els.quickQueryInput.select();
+      }, 180);
+    });
+
+    // Thanh thao tác trên thẻ tổng quan sản phẩm
+    els.copySummaryBtn.addEventListener('click', async () => {
+      const txt = buildProductSummaryText();
+      if (!txt) return;
+      const ok = await copyToClipboard(txt);
+      if (ok) {
+        flashButtonFeedback(els.copySummaryBtn, '✓ Đã sao chép!', '📋 Sao chép tóm tắt');
+      }
+    });
+    els.newScanBtn.addEventListener('click', () => {
+      resetToWelcome(true);
+      if (isMobile()) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    // Sao chép toàn bộ chữ đọc được trên bao bì
+    els.copyTextBtn.addEventListener('click', async () => {
+      if (!currentState.ocr?.raw_text) return;
+      const ok = await copyToClipboard(currentState.ocr.raw_text);
+      if (ok) {
+        flashButtonFeedback(els.copyTextBtn, '✓ Đã sao chép!', '📋 Sao chép toàn bộ chữ', 1500);
+      }
+    });
+
+    // Phím tắt tiện lợi (Escape đóng hộp thoại / tắt Camera, Enter bắt đầu phân tích ảnh)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (els.installModal.classList.contains('open')) {
+          closeInstallModalDialog();
+        } else if (els.iosGuideModal.classList.contains('open')) {
+          els.iosGuideModal.classList.remove('open');
+        } else if (mediaStream || !els.cameraBox.classList.contains('hidden')) {
+          stopCamera();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter' && !e.isComposing && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        if (els.installModal.classList.contains('open') || els.iosGuideModal.classList.contains('open')) return;
+        const active = document.activeElement;
+        const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+        if (
+          ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'SUMMARY'].includes(tag) ||
+          (active && (active.isContentEditable || active.getAttribute('role') === 'button'))
+        ) {
+          return;
+        }
+        if (selectedFile && systemReady && !isScanning) {
+          e.preventDefault();
+          startScan();
+        }
+      }
+    });
+
+    async function pollHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const d = await res.json();
+        if (d.is_cloud === true) {
+          applyCloudCopy(true);
+        }
+        if (d.api_key_configured === false) {
+          showError(MISSING_KEY_WARNING);
+        }
+        if (d.ocr_error) {
+          els.statusPill.className = 'status-pill error';
+          els.statusText.textContent = 'Lỗi khởi động';
+          showError('Không thể khởi động bộ đọc ảnh, vui lòng mở lại FoodScan.');
+          return;
+        }
+        if (d.ocr_ready) {
+          systemReady = true;
+          els.statusPill.className = 'status-pill ready';
+          els.statusText.textContent = 'Sẵn sàng';
+          updateScanBtn();
+          return;
+        }
+      } catch {}
+      setTimeout(pollHealth, 1200);
+    }
+
+    loadHistory();
+    pollHealth();
+  </script>
+</body>
+</html>
