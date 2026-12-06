@@ -1,0 +1,19 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+surya-ocr==0.17.1
+transformers>=4.45.0,<5.0.0
+requests
+pillow>=10.2.0,<11.0.0
+opencv-python-headless
+einops
+pypdfium2>=4.18.0,<5.0.0
+pydantic
+pydantic-settings
+python-dotenv
+fastapi
+uvicorn
+python-multipart
+google-genai
+ddgs
+segno
