@@ -1218,6 +1218,35 @@
       color: var(--coral-dark);
     }
 
+    /* Keyword Chips Box */
+    .kw-detail-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+    }
+    .kw-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kw-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .kw-chip.primary {
+      background: var(--indigo-bg);
+      border-color: transparent;
+      color: var(--indigo);
+    }
+
     /* Recent History */
     .history-wrap {
       width: 100%;
@@ -1572,6 +1601,20 @@
       color: var(--ink);
       border-color: var(--border-strong);
     }
+    [data-theme="dark"] .kw-detail-box {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .kw-chip {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    [data-theme="dark"] .kw-chip.primary {
+      background: var(--indigo-bg);
+      border-color: transparent;
+      color: var(--indigo);
+    }
     [data-theme="dark"] .history-chip {
       background: var(--surface-soft);
       border-color: var(--border);
@@ -1898,6 +1941,19 @@
             <button id="copyTextBtn" type="button" class="btn-copy">📋 Sao chép toàn bộ chữ</button>
           </div>
         </details>
+
+        <details id="keywordDetailsBox" class="helper-box">
+          <summary>
+            <span>🔑 Xem từ khóa trích xuất</span>
+            <span style="font-size:12px;color:var(--muted);">Mở ▾</span>
+          </summary>
+          <div class="helper-body">
+            <div id="keywordDetailBox" class="kw-detail-box">
+              <div class="empty-note">Chưa có từ khóa trích xuất.</div>
+            </div>
+            <button id="copyKeywordsBtn" type="button" class="btn-copy hidden">📋 Sao chép từ khóa</button>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -2050,6 +2106,9 @@
       reSearchBtn: document.getElementById('reSearchBtn'),
       plainTextBox: document.getElementById('plainTextBox'),
       copyTextBtn: document.getElementById('copyTextBtn'),
+      keywordDetailsBox: document.getElementById('keywordDetailsBox'),
+      keywordDetailBox: document.getElementById('keywordDetailBox'),
+      copyKeywordsBtn: document.getElementById('copyKeywordsBtn'),
       historyWrap: document.getElementById('historyWrap'),
       historyStrip: document.getElementById('historyStrip'),
       historyCount: document.getElementById('historyCount'),
@@ -2216,6 +2275,58 @@
       const clean = String(rawText || '').trim();
       els.plainTextBox.textContent = clean || '(Không phát hiện được chữ rõ nét trên ảnh)';
       els.copyTextBtn.classList.toggle('hidden', !clean);
+    }
+
+    function collectKeywordChips(k) {
+      if (!k || typeof k !== 'object' || k.is_food === false) return [];
+      const raw = [];
+      if (k.brand) raw.push(String(k.brand).trim());
+      if (k.product_name) raw.push(String(k.product_name).trim());
+      if (k.variant) raw.push(String(k.variant).trim());
+      if (Array.isArray(k.main_ingredients)) {
+        for (const item of k.main_ingredients) {
+          const t = String(item || '').trim();
+          if (t) raw.push(t);
+        }
+      }
+      if (!raw.length && k.search_query) {
+        raw.push(String(k.search_query).trim());
+      }
+      const seen = new Set();
+      const out = [];
+      for (const item of raw) {
+        const key = item.toLowerCase();
+        if (!item || seen.has(key)) continue;
+        seen.add(key);
+        out.push(item);
+      }
+      return out;
+    }
+
+    function buildKeywordsCopyText() {
+      const chips = collectKeywordChips(currentState.keywords);
+      return chips.join(', ');
+    }
+
+    function setKeywordsDetail(k) {
+      const chips = collectKeywordChips(k);
+      if (!chips.length) {
+        els.keywordDetailBox.innerHTML = '<div class="empty-note">Chưa có từ khóa trích xuất.</div>';
+        els.copyKeywordsBtn.classList.add('hidden');
+        return;
+      }
+
+      els.keywordDetailBox.innerHTML = `
+        <div class="kw-chips-wrap">
+          ${chips.map((c, idx) => `<span class="kw-chip${idx < 3 ? ' primary' : ''}">${esc(c)}</span>`).join('')}
+        </div>
+      `;
+      els.copyKeywordsBtn.classList.remove('hidden');
+      if (els.copyKeywordsBtn._feedbackTimer) {
+        clearTimeout(els.copyKeywordsBtn._feedbackTimer);
+        els.copyKeywordsBtn._feedbackTimer = null;
+      }
+      els.copyKeywordsBtn.textContent = '📋 Sao chép từ khóa';
     }
 
     // Đăng ký Service Worker cho ứng dụng web cài đặt được
@@ -2411,6 +2522,7 @@
       currentState = { ocr: null, keywords: null, search: null, total_time: 0 };
       els.plainTextBox.textContent = '';
       els.copyTextBtn.classList.add('hidden');
+      setKeywordsDetail(null);
       if (clearPreview) {
         selectedFile = null;
         previewUrl = '';
@@ -2759,6 +2871,7 @@
         els.ingSection.classList.add('hidden');
       }
       els.queryInput.value = k.search_query || k.product_name || '';
+      setKeywordsDetail(k);
       if (els.copySummaryBtn._feedbackTimer) {
         clearTimeout(els.copySummaryBtn._feedbackTimer);
         els.copySummaryBtn._feedbackTimer = null;
@@ -2998,6 +3111,7 @@
             } else if (ev === 'keywords') {
               currentState.keywords = msg;
               setStepDone(2, msg.kw_time);
+              setKeywordsDetail(msg);
               if (msg.is_food === false) {
                 setStepSkipped(3, 'Bỏ qua');
                 showNonFoodWarning(msg.detected_category, msg.non_food_warning);
@@ -3113,9 +3227,11 @@
             product_name: q,
             variant: '',
             main_ingredients: [],
-            search_query: q,
+            search_query: '',
+            detected_category: data.detected_category || 'Ngoài lĩnh vực thực phẩm',
             is_food: false,
           };
+          setKeywordsDetail(currentState.keywords);
           currentState.search = null;
           els.queryInput.value = q;
           showNonFoodWarning(data.detected_category, data.non_food_warning);
@@ -3298,6 +3414,16 @@
       const ok = await copyToClipboard(currentState.ocr.raw_text);
       if (ok) {
         flashButtonFeedback(els.copyTextBtn, '✓ Đã sao chép!', '📋 Sao chép toàn bộ chữ', 1500);
+      }
+    });
+
+    // Sao chép các từ khóa trích xuất
+    els.copyKeywordsBtn.addEventListener('click', async () => {
+      const txt = buildKeywordsCopyText();
+      if (!txt) return;
+      const ok = await copyToClipboard(txt);
+      if (ok) {
+        flashButtonFeedback(els.copyKeywordsBtn, '✓ Đã sao chép!', '📋 Sao chép từ khóa', 1500);
       }
     });
 

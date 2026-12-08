@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foodscan-shell-v2';
+const CACHE_NAME = 'foodscan-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',
